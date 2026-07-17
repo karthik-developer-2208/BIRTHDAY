@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>A Special Surprise for Varshitha</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body, html {
+            width: 100%;
+            height: 100%;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ffeef8 0%, #f0e6ff 100%);
+            overflow: hidden;
+            color: #4a4a4a;
+        }
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+        }
+        .screen.active {
+            display: flex;
+        }
+        h2 {
+            font-size: 1.6rem;
+            margin-bottom: 25px;
+            color: #7d52a2;
+            line-height: 1.4;
+        }
+        .btn-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            width: 100%;
+        }
+        .btn {
+            padding: 12px 35px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #ff7eb3 0%, #ff758c 100%);
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(255, 117, 140, 0.4);
+            cursor: pointer;
+        }
+        .btn-secondary {
+            background: #b0b0b0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+        .next-btn {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            padding: 10px 25px;
+            background: #7d52a2;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-weight: 600;
+            display: none;
+            box-shadow: 0 4px 10px rgba(125, 82, 162, 0.3);
+        }
+        /* Balloon Screen Styles */
+        .balloon-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            width: 100%;
+            max-width: 360px;
+            margin-bottom: 30px;
+        }
+        .balloon {
+            width: 65px;
+            height: 80px;
+            background: #ff5e7e;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: transparent;
+            font-weight: bold;
+            box-shadow: inset -5px -5px 10px rgba(0,0,0,0.1), 2px 5px 10px rgba(0,0,0,0.15);
+            transition: transform 0.1s ease;
+        }
+        .balloon::after {
+            content: "";
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-bottom: 8px solid currentColor;
+            color: inherit;
+        }
+        .balloon.popped {
+            animation: pop 0.2s forwards;
+            pointer-events: none;
+        }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); opacity: 0.8; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+        .revealed-sentence {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #ff477e;
+            margin-top: 20px;
+            line-height: 1.6;
+            min-height: 80px;
+            padding: 0 10px;
+        }
+        /* Cake Screen Styles */
+        .cake-container {
+            position: relative;
+            width: 200px;
+            height: 220px;
+            margin-top: 40px;
+        }
+        .cake-tier {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fcd1d8;
+            border-radius: 10px 10px 0 0;
+            border: 4px solid #f7a3b3;
+            box-shadow: inset 0 10px 0 #fff;
+        }
+        .tier-bottom {
+            width: 180px;
+            height: 80px;
+            bottom: 0;
+            background: #fcd1d8;
+        }
+        .tier-top {
+            width: 120px;
+            height: 70px;
+            bottom: 80px;
+            background: #fbc4ce;
+        }
+        .candles-container {
+            position: absolute;
+            bottom: 150px;
+            left: 0;
+            width: 100%;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        .candle {
+            width: 8px;
+            height: 40px;
+            background: linear-gradient(to right, #66e0ff, #b3f0ff);
+            border-radius: 2px;
+            position: relative;
+        }
+        .flame {
+            width: 10px;
+            height: 16px;
+            background: #ff9429;
+            border-radius: 50% 50% 20% 20% / 60% 60% 40% 40%;
+            position: absolute;
+            top: -16px;
+            left: -1px;
+            box-shadow: 0 0 10px #ff9429;
+            animation: flicker 0.1s ease infinite alternate;
+        }
+        @keyframes flicker {
+            0% { transform: scale(1); }
+            100% { transform: scale(0.9) skewX(2deg); }
+        }
+        .mic-status {
+            margin-top: 30px;
+            font-size: 0.9rem;
+            color: #888;
+        }
+        /* Envelope / Letter Screen Styles */
+        .envelope-container {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
+            height: 200px;
+            background: #f3d1a8;
+            border-radius: 5px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .envelope-container::before {
+            content: "🎁 Tap to Open";
+            font-weight: 600;
+            color: #8c5d31;
+            font-size: 1.1rem;
+        }
+        .letter-wrap {
+            display: none;
+            width: 100%;
+            max-height: 70%;
+            overflow-y: auto;
+            background: #fff;
+            padding: 25px 20px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            text-align: left;
+        }
+        .letter-content {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.45rem;
+            line-height: 1.6;
+            color: #2c2c2c;
+            white-space: pre-line;
+        }
+        /* Survey / Feedback Styles */
+        .survey-container {
+            width: 100%;
+            max-width: 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        .survey-option {
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            background: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .survey-option.selected {
+            border-color: #ff758c;
+            background: #ffeef1;
+            color: #ff477e;
+        }
+        /* Final screen styles */
+        .final-message {
+            font-size: 2.2rem;
+            color: #ff477e;
+            font-weight: bold;
+            animation: heartbeat 1.5s infinite;
+        }
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Screen 0: Gate -->
+    <div id="screen-gate" class="screen active">
+        <h2>Are You Ready To See The Surprise Inside?</h2>
+        <div class="btn-container">
+            <button class="btn" onclick="nextScreen(1)">Yes</button>
+            <button class="btn btn-secondary" onclick="alert('Come on, give it a try! 😉')">No</button>
+        </div>
+    </div>
+
+    <!-- Screen 1: Balloons -->
+    <div id="screen-balloons" class="screen">
+        <h2>Pop the balloons to find the message!🎈</h2>
+        <div class="balloon-grid" id="balloon-grid"></div>
+        <div class="revealed-sentence" id="sentence-display"></div>
+        <button id="next-1" class="next-btn" onclick="nextScreen(2)">Next</button>
+    </div>
+
+    <!-- Screen 2: Cake & Candle -->
+    <div id="screen-cake" class="screen">
+        <h2>Blow near the microphone to blow out the candles! 🎂</h2>
+        <div class="cake-container">
+            <div class="candles-container">
+                <div class="candle"><div class="flame"></div></div>
+                <div class="candle"><div class="flame"></div></div>
+                <div class="candle"><div class="flame"></div></div>
+            </div>
+            <div class="cake-tier tier-top"></div>
+            <div class="cake-tier tier-bottom"></div>
+        </div>
+        <div class="mic-status" id="mic-status">Waiting for sound...</div>
+        <button id="next-2" class="next-btn" onclick="nextScreen(3)">Next</button>
+    </div>
+
+    <!-- Screen 3: Letter -->
+    <div id="screen-letter" class="screen">
+        <h2 id="letter-title">A letter written just for you... ✉️</h2>
+        <div class="envelope-container" id="envelope" onclick="openLetter()"></div>
+        <div class="letter-wrap" id="letter-wrap">
+            <div class="letter-content">Dear Varshitha,
+
+Happy birthday! I really wish I could be there today to celebrate with you in person, but since I can't, I wanted to write this down properly instead of just sending a text — because you deserve more than just a "happy birthday" message that gets lost in your notifications by tomorrow.
+
+I've been thinking about how to describe you as a friend, and honestly, it's hard to put into words. You're one of the kindest people I know — not in a loud or obvious way, but in the way you quietly show up for people. You're just a genuinely good person, and I don't think you even realize how rare that is.
+
+What I appreciate most about you is how much you value my feelings. You actually listen when I talk, even about the small stuff, and you never make me feel like I'm overreacting or being "too much." That's such a rare quality in a friend.
+
+And then there's your humility. You've helped me get through some genuinely rough patches in my life, and every time I try to thank you properly, you brush it off with "don't mention it, we're friends." I've lost count of how many times you've said that. But I want you to know — I do think about it, even when you tell me not to. What you did for me actually mattered, and it still does.
+
+I also have to mention the Telugu lessons, because I still smile thinking about them. Every word I fumble through reminds me of you and how patient you were with me even when I butchered the pronunciation completely. It's become one of my favorite memories of our friendship.
+
+If I had to sum it up: you're one of those rare friends who makes life genuinely better just by being in it. I'm really lucky to have you as a friend, Varshitha.
+
+I hope today brings you as much joy as you bring to the people around you. Have an amazing birthday, enjoy every bit of it, and know that even from far away, I'm celebrating you today.
+
+Happy birthday again — thank you for being such an incredible friend.
+
+Take care,
+Karthikeyen 💕</div>
+        </div>
+        <button id="next-3" class="next-btn" onclick="nextScreen(4)">Finish</button>
+    </div>
+
+    <!-- Screen 4: Feedback -->
+    <div id="screen-feedback" class="screen">
+        <h2>How Did You Feel After This Surprise?</h2>
+        <p style="font-size:0.9rem; color:#666; margin-bottom:10px;">Select up to 2 options</p>
+        <div class="survey-container">
+            <div class="survey-option" onclick="toggleOption(this, 1)">Not That Good</div>
+            <div class="survey-option" onclick="toggleOption(this, 2)">Unexpected And Very Warming</div>
+            <div class="survey-option" onclick="toggleOption(this, 3)">I'm Feeling Very Special</div>
+        </div>
+        <button id="submit-feedback" class="btn" style="margin-top: 25px; display: none;" onclick="submitFeedback()">Submit</button>
+    </div>
+
+    <!-- Screen 5: Final Note -->
+    <div id="screen-final" class="screen">
+        <div class="final-message">పుట్టినరోజు శుభాకాంక్షలు VARSHITHA💕</div>
+    </div>
+
+    <script>
+        // Global State Variables
+        let currentScreenIdx = 0;
+        const screens = ['screen-gate', 'screen-balloons', 'screen-cake', 'screen-letter', 'screen-feedback', 'screen-final'];
+        
+        // Words for the 8 balloons
+        const targetWords = ["Happy Birthday", "VARSHITHA....💕", "You're", "Soo", "Special", "To", "Me."]; 
+        // Array breakdown to exactly 8 balloons match
+        const balloonWords = ["Happy", "Birthday", "VARSHITHA....💕", "You're", "Soo", "Special", "To", "Me."];
+        let poppedCount = 0;
+        let selectedOptions = [];
+        
+        // Audio Synthesis Setup for Background Music
+        let audioCtx = null;
+        let isAudioPlaying = false;
+        let notesTimeout = [];
+
+        function nextScreen(index) {
+            document.getElementById(screens[currentScreenIdx]).classList.remove('active');
+            currentScreenIdx = index;
+            document.getElementById(screens[index]).classList.add('active');
+            
+            if(index === 1) {
+                setupBalloons();
+            }
+            if(index === 2) {
+                setupMicrophone();
+            }
+        }
+
+        // --- Screen 1: Balloon Logic ---
+        function setupBalloons() {
+            const grid = document.getElementById('balloon-grid');
+            grid.innerHTML = '';
+            const colors = ['#ff5e7e', '#ff9f43', '#48dbfb', '#1dd1a1', '#feca57', '#ff6b6b', '#5f27cd', '#54a0ff'];
+            
+            balloonWords.forEach((word, idx) => {
+                const b = document.createElement('div');
+                b.className = 'balloon';
+                b.style.backgroundColor = colors[idx % colors.length];
+                b.style.color = colors[idx % colors.length];
+                b.onclick = () => popBalloon(b, word);
+                grid.appendChild(b);
+            });
+        }
+
+        function popBalloon(element, word) {
+            if(element.classList.contains('popped')) return;
+            element.classList.add('popped');
+            
+            poppedCount++;
+            const display = document.getElementById('sentence-display');
+            
+            // Build current phrase progressively
+            let currentPhrase = [];
+            const allBalloons = document.querySelectorAll('.balloon');
+            allBalloons.forEach((b, i) => {
+                if(b.classList.contains('popped')) {
+                    currentPhrase.push(balloonWords[i]);
+                }
+            });
+            
+            display.innerText = currentPhrase.join(' ');
+
+            if(poppedCount === 8) {
+                document.getElementById('next-1').style.display = 'block';
+            }
+        }
+
+        // --- Screen 2: Microphone & Candle Blow Logic ---
+        function setupMicrophone() {
+            startBirthdaySong();
+            
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ audio: true })
+                .then(stream => {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    const source = audioCtx.createMediaStreamSource(stream);
+                    const analyzer = audioCtx.createAnalyser();
+                    analyzer.fftSize = 256;
+                    source.connect(analyzer);
+                    
+                    const bufferLength = analyzer.frequencyBinCount;
+                    const dataArray = new Uint8Array(bufferLength);
+                    
+                    function checkBlow() {
+                        if(currentScreenIdx !== 2) return;
+                        analyzer.getByteFrequencyData(dataArray);
+                        
+                        let sum = 0;
+                        for(let i = 0; i < bufferLength; i++) {
+                            sum += dataArray[i];
+                        }
+                        let average = sum / bufferLength;
+                        
+                        // Threshold level indicating blowing force
+                        if (average > 65) {
+                            extinguishCandles();
+                        } else {
+                            requestAnimationFrame(checkBlow);
+                        }
+                    }
+                    checkBlow();
+                }).catch(err => {
+                    document.getElementById('mic-status').innerText = "Mic permission denied. Tap cake to blow candles.";
+                    document.querySelector('.cake-container').onclick = extinguishCandles;
+                });
+            } else {
+                document.getElementById('mic-status').innerText = "Mic not supported. Tap cake to blow candles.";
+                document.querySelector('.cake-container').onclick = extinguishCandles;
+            }
+        }
+
+        function extinguishCandles() {
+            const flames = document.querySelectorAll('.flame');
+            flames.forEach(flame => flame.style.display = 'none');
+            document.getElementById('mic-status').innerText = "Candles blown out! ✨";
+            stopBirthdaySong();
+            document.getElementById('next-2').style.display = 'block';
+        }
+
+        // --- Synthetic Happy Birthday Song Player ---
+        function startBirthdaySong() {
+            if (isAudioPlaying) return;
+            isAudioPlaying = true;
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // Notes mapping frequencies
+            const notes = { 'C4': 261.63, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23, 'G4': 392.00, 'A4': 440.00, 'B4': 493.88, 'C5': 523.25 };
+            const song = [
+                {note: 'C4', dur: 0.5}, {note: 'C4', dur: 0.5}, {note: 'D4', dur: 1}, {note: 'C4', dur: 1}, {note: 'F4', dur: 1}, {note: 'E4', dur: 2},
+                {note: 'C4', dur: 0.5}, {note: 'C4', dur: 0.5}, {note: 'D4', dur: 1}, {note: 'C4', dur: 1}, {note: 'G4', dur: 1}, {note: 'F4', dur: 2}
+            ];
+
+            let time = ctx.currentTime;
+            
+            function playTone(freq, start, duration) {
+                let osc = ctx.createOscillator();
+                let gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.1, start);
+                gain.gain.exponentialRampToValueAtTime(0.00001, start + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(start);
+                osc.stop(start + duration);
+            }
+
+            let cumulativeTime = 0;
+            song.forEach(p => {
+                let t = setTimeout(() => {
+                    if(isAudioPlaying) playTone(notes[p.note], ctx.currentTime, p.dur);
+                }, cumulativeTime * 1000);
+                notesTimeout.push(t);
+                cumulativeTime += p.dur;
+            });
+            
+            // Loop code logic if music ends before blow event
+            let loopTimeout = setTimeout(() => {
+                if(isAudioPlaying) {
+                    isAudioPlaying = false;
+                    startBirthdaySong();
+                }
+            }, cumulativeTime * 1000);
+            notesTimeout.push(loopTimeout);
+        }
+
+        function stopBirthdaySong() {
+            isAudioPlaying = false;
+            notesTimeout.forEach(clearTimeout);
+            notesTimeout = [];
+        }
+
+        // --- Screen 3: Envelope & Letter Logic ---
+        function openLetter() {
+            document.getElementById('envelope').style.display = 'none';
+            document.getElementById('letter-title').style.display = 'none';
+            document.getElementById('letter-wrap').style.display = 'block';
+            document.getElementById('next-3').style.display = 'block';
+        }
+
+        // --- Screen 4: Survey Feedback Handling ---
+        function toggleOption(element, val) {
+            if (selectedOptions.includes(val)) {
+                selectedOptions = selectedOptions.filter(item => item !== val);
+                element.classList.remove('selected');
+            } else {
+                if (selectedOptions.length >= 2) {
+                    // Remove first item if limit reached
+                    const oldVal = selectedOptions.shift();
+                    const optionsElements = document.querySelectorAll('.survey-option');
+                    optionsElements[oldVal - 1].classList.remove('selected');
+                }
+                selectedOptions.push(val);
+                element.classList.add('selected');
+            }
+            
+            if(selectedOptions.length > 0) {
+                document.getElementById('submit-feedback').style.display = 'inline-block';
+            } else {
+                document.getElementById('submit-feedback').style.display = 'none';
+            }
+        }
+
+        function submitFeedback() {
+            nextScreen(5);
+        }
+    </script>
+</body>
+</html>
